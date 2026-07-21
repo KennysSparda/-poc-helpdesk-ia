@@ -1,0 +1,96 @@
+{
+  "name": "Helpdesk AI - Gerar Rascunho N1",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "gerar-rascunho",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "webhook-ticket",
+      "name": "Webhook Chamado Criado",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [240, 300],
+      "webhookId": "gerar-rascunho"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://ollama:11434/api/generate",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ model: \"llama3.1\", prompt: \"Você é um assistente de suporte técnico N1 especialista em ERP automotivo. O cliente relatou o seguinte problema:\\n\\nTítulo: \" + $json.body.titulo + \"\\nDescrição: \" + $json.body.descricao_cliente + \"\\n\\nGere um rascunho de resposta técnica educada, objetiva e estruturada para o atendente humano revisar.\", stream: false }) }}",
+        "options": {}
+      },
+      "id": "chamar-ollama",
+      "name": "Gerar Rascunho com Ollama (RTX 4060)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [480, 300]
+    },
+    {
+      "parameters": {
+        "method": "PUT",
+        "url": "={{ \"http://192.168.193.X:8000/api/tickets/\" + $('Webhook Chamado Criado').item.json.body.id }}",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ rascunho_ia: $json.response }) }}",
+        "options": {}
+      },
+      "id": "atualizar-laravel",
+      "name": "Salvar Rascunho no Laravel (PUT)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [720, 300]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ { status: \"sucesso\", mensagem: \"Webhook processado e rascunho gerado pela IA.\" } }}",
+        "options": {}
+      },
+      "id": "responder-webhook",
+      "name": "Responder Webhook Imediato",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [960, 300]
+    }
+  ],
+  "connections": {
+    "Webhook Chamado Criado": {
+      "main": [
+        [
+          {
+            "node": "Gerar Rascunho com Ollama (RTX 4060)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Gerar Rascunho com Ollama (RTX 4060)": {
+      "main": [
+        [
+          {
+            "node": "Salvar Rascunho no Laravel (PUT)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Salvar Rascunho no Laravel (PUT)": {
+      "main": [
+        [
+          {
+            "node": "Responder Webhook Imediato",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  }
+}
