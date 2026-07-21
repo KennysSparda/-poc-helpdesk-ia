@@ -1,0 +1,9 @@
+#!/bin/bash
+# ~/bin/ai-down
+set -e
+docker compose down
+sudo modprobe -r nvidia_drm || true
+sudo modprobe -r nvidia_modeset || true
+sudo modprobe -r nvidia_uvm || true
+sudo modprobe -r nvidia || true
+lsmod | grep nvidia || echo "GPU liberada."

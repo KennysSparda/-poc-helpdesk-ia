@@ -1,0 +1,9 @@
+#!/bin/bash
+# ~/bin/ai-up
+set -e
+sudo modprobe nvidia
+sudo modprobe nvidia_uvm
+sudo modprobe nvidia_modeset
+sudo modprobe nvidia_drm
+docker compose up -d
+nvidia-smi
