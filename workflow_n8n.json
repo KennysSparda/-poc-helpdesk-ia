@@ -33,7 +33,7 @@
     {
       "parameters": {
         "method": "PUT",
-        "url": "={{ \"http://192.168.193.X:8000/api/tickets/\" + $('Webhook Chamado Criado').item.json.body.id }}",
+        "url": "={{ \"http://192.168.193.108/api/tickets/\" + $('Webhook Chamado Criado').item.json.body.id + \"/rascunho-ia\" }}",
         "sendBody": true,
         "specifyBody": "json",
         "jsonBody": "={{ JSON.stringify({ rascunho_ia: $json.response }) }}",
